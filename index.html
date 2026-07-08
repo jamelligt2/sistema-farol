@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Farol — Jamelli GT</title>
+<style>
+  :root{
+    --preto:#0a0a0a; --preto2:#141414; --preto3:#1e1e1e;
+    --laranja:#ff6b2b; --laranja2:#cc4a00;
+    --branco:#ffffff; --cinza:#cccccc; --cinza2:#888888; --cinza3:#444444;
+    --verde:#2ecc71; --amarelo:#f5b400; --vermelho:#e74c3c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--preto);color:var(--branco);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* LOGIN */
+  #login{position:fixed;inset:0;background:var(--preto);display:flex;align-items:center;justify-content:center;z-index:50}
+  .login-box{background:var(--preto2);border:1px solid var(--cinza3);border-top:3px solid var(--laranja);border-radius:8px;padding:40px 36px;width:340px;text-align:center}
+  .login-box h1{font-size:26px;letter-spacing:1px}
+  .login-box .sub{color:var(--cinza2);font-size:12px;margin:6px 0 24px}
+  .login-box input{width:100%;background:var(--preto3);border:1px solid var(--cinza3);color:var(--branco);padding:12px;border-radius:6px;font-size:15px;margin-bottom:14px}
+  .login-box input:focus{outline:none;border-color:var(--laranja)}
+  .btn-laranja{background:var(--laranja);color:#000;font-weight:bold;border:none;padding:12px;border-radius:6px;width:100%;font-size:14px}
+  .btn-laranja:hover{background:var(--laranja2);color:#fff}
+  .erro{color:var(--vermelho);font-size:12px;min-height:16px;margin-top:8px}
+
+  /* HEADER */
+  header{background:var(--preto2);border-bottom:2px solid var(--laranja);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .brand{font-size:20px;font-weight:bold;letter-spacing:1px}
+  .brand span{color:var(--laranja)}
+  .header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .counters{display:flex;gap:14px;font-size:13px;color:var(--cinza)}
+  .counters b{font-size:16px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .btn-ghost{background:var(--preto3);color:var(--branco);border:1px solid var(--cinza3);padding:9px 14px;border-radius:6px;font-size:13px}
+  .btn-ghost:hover{border-color:var(--laranja)}
+
+  /* GRID */
+  main{padding:24px;max-width:1200px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{background:var(--preto2);border:1px solid var(--cinza3);border-top:3px solid var(--laranja);border-radius:8px;padding:18px}
+  .card .farol{width:16px;height:16px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+  .card h3{font-size:16px;display:flex;align-items:center}
+  .card .gestor{color:var(--cinza2);font-size:12px;margin:4px 0 10px}
+  .badge{display:inline-block;font-size:10px;font-weight:bold;letter-spacing:.5px;padding:3px 8px;border-radius:20px;margin-bottom:12px}
+  .badge.acomp{background:rgba(231,76,60,.15);color:var(--vermelho);border:1px solid var(--vermelho)}
+  .badge.ok{background:rgba(46,204,113,.12);color:var(--verde);border:1px solid var(--verde)}
+  .badge.novo{background:var(--preto3);color:var(--cinza2);border:1px solid var(--cinza3)}
+  .card button{width:100%;padding:9px;border-radius:6px;font-size:13px;font-weight:bold;border:none}
+  .card .b-aval{background:var(--laranja);color:#000}
+  .card .b-aval:hover{background:var(--laranja2);color:#fff}
+  .card .b-resol{background:var(--vermelho);color:#fff}
+  .card .b-resol:hover{opacity:.85}
+  .vazio{color:var(--cinza2);text-align:center;padding:60px 20px;grid-column:1/-1}
+
+  /* MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:40}
+  .modal{background:var(--preto2);border:1px solid var(--cinza3);border-top:3px solid var(--laranja);border-radius:8px;width:520px;max-width:100%;padding:28px}
+  .modal h2{font-size:19px;margin-bottom:4px}
+  .modal .who{color:var(--laranja);font-size:13px;margin-bottom:20px}
+  .q{margin-bottom:18px}
+  .q p{font-size:14px;margin-bottom:8px;color:var(--branco)}
+  .opt{display:block;background:var(--preto3);border:1px solid var(--cinza3);border-radius:6px;padding:10px 12px;margin-bottom:7px;font-size:13px;color:var(--cinza);cursor:pointer}
+  .opt:hover{border-color:var(--laranja)}
+  .opt input{margin-right:9px;accent-color:var(--laranja)}
+  .modal label.field{display:block;font-size:13px;margin:14px 0 6px;color:var(--branco)}
+  .modal select,.modal input[type=text],.modal textarea{width:100%;background:var(--preto3);border:1px solid var(--cinza3);color:var(--branco);padding:10px;border-radius:6px;font-size:14px}
+  .modal select:focus,.modal input:focus,.modal textarea:focus{outline:none;border-color:var(--laranja)}
+  .modal textarea{min-height:70px;resize:vertical}
+  .modal-actions{display:flex;gap:10px;margin-top:22px}
+  .modal-actions button{flex:1;padding:12px;border-radius:6px;font-size:14px;font-weight:bold;border:none}
+  .b-cancel{background:var(--preto3);color:var(--cinza);border:1px solid var(--cinza3)!important}
+  .msg{font-size:12px;min-height:16px;margin-top:10px}
+  .msg.err{color:var(--vermelho)}
+  .msg.ok{color:var(--verde)}
+  .loading{text-align:center;color:var(--cinza2);padding:40px}
+
+  /* DETALHES / HISTÓRICO */
+  .b-detalhe{width:100%;margin-top:8px;background:transparent;color:var(--cinza);border:1px solid var(--cinza3);padding:8px;border-radius:6px;font-size:12px}
+  .b-detalhe:hover{border-color:var(--laranja);color:var(--branco)}
+  .det-sub{color:var(--cinza2);font-size:12px;margin:2px 0 20px}
+  .ev{border-left:2px solid var(--cinza3);padding:0 0 18px 16px;position:relative}
+  .ev:last-child{padding-bottom:0}
+  .ev:before{content:'';position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--cinza3)}
+  .ev.aval:before{background:var(--laranja)}
+  .ev .data{font-size:11px;color:var(--cinza2)}
+  .ev .tit{font-size:14px;font-weight:bold;margin:3px 0 5px;display:flex;align-items:center}
+  .ev .tit .farol{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:7px}
+  .ev .linha{font-size:13px;color:var(--cinza);margin:2px 0}
+  .ev .aprend{background:var(--preto3);border-left:3px solid var(--laranja);padding:9px 11px;border-radius:4px;font-size:13px;color:var(--branco);margin-top:8px}
+  .det-vazio{color:var(--cinza2);text-align:center;padding:34px}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login">
+  <div class="login-box">
+    <h1>Sistema <span style="color:var(--laranja)">Farol</span></h1>
+    <div class="sub">Jamelli GT · acesso interno</div>
+    <input type="password" id="senhaInput" placeholder="Senha de acesso" onkeydown="if(event.key==='Enter')entrar()">
+    <button class="btn-laranja" onclick="entrar()">Entrar</button>
+    <div class="erro" id="loginErro"></div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand">FAROL <span>JGT</span></div>
+    <div class="header-actions">
+      <div class="counters">
+        <span><span class="dot" style="background:var(--verde)"></span><b id="cVerde">0</b></span>
+        <span><span class="dot" style="background:var(--amarelo)"></span><b id="cAmarelo">0</b></span>
+        <span><span class="dot" style="background:var(--vermelho)"></span><b id="cVermelho">0</b></span>
+      </div>
+      <button class="btn-ghost" onclick="carregar()">↻ Atualizar</button>
+      <button class="btn-laranja" style="width:auto;padding:9px 16px" onclick="abrirNovoCliente()">+ Novo cliente</button>
+    </div>
+  </header>
+  <main>
+    <div id="grid" class="grid">
+      <div class="loading">Carregando clientes…</div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== MODAL CONTAINER ===== -->
+<div id="modalRoot"></div>
+
+<script>
+/* ====== CONFIG ====== */
+const API_URL = "https://script.google.com/macros/s/AKfycbwYfRGB8Mif4ZrkCWBxWVJGvh8pqEQDHSQBW-R3_MV3L9yyr8LsWs9EmKwpvo8zYiZa8A/exec";
+const SENHA   = "2891Fei100$";
+
+/* ====== ESTADO ====== */
+let CLIENTES = [];
+let AVALIACOES = [];
+let RESOLUCOES = [];
+
+/* ====== LOGIN ====== */
+function entrar(){
+  const v = document.getElementById('senhaInput').value;
+  if(v === SENHA){
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    carregar();
+  } else {
+    document.getElementById('loginErro').textContent = 'Senha incorreta.';
+  }
+}
+
+/* ====== COMUNICAÇÃO COM O APPS SCRIPT ====== */
+async function apiGet(){
+  const r = await fetch(API_URL);
+  return await r.json();
+}
+async function apiPost(payload){
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(payload) }); // text/plain evita CORS
+  return await r.json();
+}
+
+/* ====== CARREGAR PAINEL ====== */
+async function carregar(){
+  document.getElementById('grid').innerHTML = '<div class="loading">Carregando clientes…</div>';
+  try{
+    const res = await apiGet();
+    CLIENTES = (res.clientes || []).filter(c => String(c.Ativo).toUpperCase() === 'SIM');
+    AVALIACOES = res.avaliacoes || [];
+    RESOLUCOES = res.resolucoes || [];
+    render();
+  }catch(e){
+    document.getElementById('grid').innerHTML = '<div class="vazio">Erro ao carregar. Confira sua conexão e tente Atualizar.</div>';
+  }
+}
+
+function corHex(cor){
+  if(cor==='Verde')return 'var(--verde)';
+  if(cor==='Amarelo')return 'var(--amarelo)';
+  if(cor==='Vermelho')return 'var(--vermelho)';
+  return 'var(--cinza3)';
+}
+
+function render(){
+  // contadores
+  let v=0,a=0,r=0;
+  CLIENTES.forEach(c=>{ if(c.CorAtual==='Verde')v++; else if(c.CorAtual==='Amarelo')a++; else if(c.CorAtual==='Vermelho')r++; });
+  cVerde.textContent=v; cAmarelo.textContent=a; cVermelho.textContent=r;
+
+  const grid = document.getElementById('grid');
+  if(CLIENTES.length===0){ grid.innerHTML='<div class="vazio">Nenhum cliente cadastrado ainda. Clique em “+ Novo cliente”.</div>'; return; }
+
+  grid.innerHTML = CLIENTES.map((c,i)=>{
+    const emAcomp = c.Estado === 'Em acompanhamento';
+    let badge;
+    if(emAcomp) badge='<span class="badge acomp">Em acompanhamento</span>';
+    else if(!c.CorAtual) badge='<span class="badge novo">Sem avaliação</span>';
+    else badge='<span class="badge ok">Disponível</span>';
+    const botao = emAcomp
+      ? `<button class="b-resol" onclick="abrirForm2(${i})">Registrar resolução</button>`
+      : `<button class="b-aval" onclick="abrirForm1(${i})">Nova avaliação</button>`;
+    return `<div class="card">
+      <h3><span class="farol" style="background:${corHex(c.CorAtual)}"></span>${esc(c.Cliente)}</h3>
+      <div class="gestor">Gestor: ${esc(c.Gestor)||'—'}</div>
+      ${badge}
+      ${botao}
+      <button class="b-detalhe" onclick="abrirDetalhes(${i})">Ver detalhes</button>
+    </div>`;
+  }).join('');
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+/* ====== MODAIS ====== */
+function fecharModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+/* --- DETALHES / HISTÓRICO DO CLIENTE --- */
+function fmtData(d){
+  if(!d) return '';
+  const dt = new Date(d);
+  if(isNaN(dt)) return String(d);
+  return dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function abrirDetalhes(i){
+  const c = CLIENTES[i];
+  const nome = c.Cliente;
+  const eventos = []
+    .concat(AVALIACOES.filter(a=>a.Cliente===nome).map(a=>({tipo:'aval', data:a.DataHora, o:a})))
+    .concat(RESOLUCOES.filter(r=>r.Cliente===nome).map(r=>({tipo:'resol', data:r.DataHora, o:r})))
+    .sort((x,y)=> new Date(y.data) - new Date(x.data));
+
+  let corpo;
+  if(eventos.length===0){
+    corpo = '<div class="det-vazio">Ainda não há histórico registrado para este cliente.</div>';
+  } else {
+    corpo = eventos.map(e=>{
+      if(e.tipo==='aval'){
+        return `<div class="ev aval">
+          <div class="data">${fmtData(e.o.DataHora)}</div>
+          <div class="tit"><span class="farol" style="background:${corHex(e.o.Cor)}"></span>Avaliação: ${esc(e.o.Cor)} (${esc(e.o.Pontuacao)}/12)</div>
+        </div>`;
+      } else {
+        const ap = e.o.Aprendizado ? `<div class="aprend">💡 ${esc(e.o.Aprendizado)}</div>` : '';
+        return `<div class="ev resol">
+          <div class="data">${fmtData(e.o.DataHora)}</div>
+          <div class="tit">Resolução</div>
+          <div class="linha"><b>Problema:</b> ${esc(e.o.Problema)} · <b>Ação:</b> ${esc(e.o.Acao)}</div>
+          <div class="linha"><b>Resultado:</b> ${esc(e.o.Resultado)} · <b>Novo status:</b> ${esc(e.o.NovoStatus)}</div>
+          ${ap}
+        </div>`;
+      }
+    }).join('');
+  }
+
+  const estadoTxt = c.Estado==='Em acompanhamento' ? 'Em acompanhamento' : (c.CorAtual? 'Disponível' : 'Sem avaliação');
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="overlay" onclick="if(event.target===this)fecharModal()">
+    <div class="modal">
+      <h2><span class="farol" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${corHex(c.CorAtual)};margin-right:8px;vertical-align:middle"></span>${esc(c.Cliente)}</h2>
+      <div class="det-sub">Gestor: ${esc(c.Gestor)||'—'} · Farol atual: ${esc(c.CorAtual)||'—'} · ${estadoTxt}</div>
+      ${corpo}
+      <div class="modal-actions">
+        <button class="b-cancel" onclick="fecharModal()">Fechar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* --- NOVO CLIENTE --- */
+function abrirNovoCliente(){
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="overlay" onclick="if(event.target===this)fecharModal()">
+    <div class="modal">
+      <h2>Novo cliente</h2>
+      <div class="who">Cadastro rápido</div>
+      <label class="field">Nome do cliente</label>
+      <input type="text" id="ncNome" placeholder="Ex.: Clínica Bem Estar">
+      <label class="field">Gestor responsável</label>
+      <input type="text" id="ncGestor" placeholder="Ex.: João">
+      <div class="msg" id="ncMsg"></div>
+      <div class="modal-actions">
+        <button class="b-cancel" onclick="fecharModal()">Cancelar</button>
+        <button class="btn-laranja" onclick="salvarNovoCliente(this)">Cadastrar</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function salvarNovoCliente(btn){
+  const nome = document.getElementById('ncNome').value.trim();
+  const gestor = document.getElementById('ncGestor').value.trim();
+  const msg = document.getElementById('ncMsg');
+  if(!nome){ msg.className='msg err'; msg.textContent='Informe o nome do cliente.'; return; }
+  btn.disabled=true; msg.className='msg'; msg.textContent='Salvando…';
+  const res = await apiPost({ tipo:'novoCliente', cliente:nome, gestor:gestor });
+  if(res.ok){ fecharModal(); carregar(); }
+  else { btn.disabled=false; msg.className='msg err'; msg.textContent = res.erro==='cliente já cadastrado' ? 'Esse cliente já existe.' : ('Erro: '+(res.erro||'tente novamente')); }
+}
+
+/* --- FORMULÁRIO 1: DIAGNÓSTICO --- */
+const PERGUNTAS = [
+  ["Como o cliente respondeu no grupo nos últimos 7–15 dias?",
+    ["Responde rápido e com frequência","Responde, mas demora","Quase não responde / ignora"]],
+  ["Quando pedimos criativos/materiais, o cliente:",
+    ["Envia no prazo, sem cobrança","Envia com atraso / precisa cobrar","Não envia e trava o trabalho"]],
+  ["O cliente dá feedback sobre o trabalho?",
+    ["Sim, feedback construtivo e frequente","Só quando é cobrado","Não dá retorno"]],
+  ["Nível de reclamações no período:",
+    ["Nenhuma, chega a elogiar","Reclamações pontuais","Reclama com frequência"]],
+  ["Percepção do cliente sobre os resultados:",
+    ["Satisfeito com o resultado","Neutro / cobrando mais","Insatisfeito, acha que não vale"]],
+  ["Clima geral da relação (percepção do gestor):",
+    ["Parceria e confiança","Morno / distante","Tenso / desgastado"]]
+];
+function abrirForm1(i){
+  const c = CLIENTES[i];
+  const qs = PERGUNTAS.map((q,qi)=>{
+    const pts=[2,1,0];
+    const opts=q[1].map((txt,oi)=>`<label class="opt"><input type="radio" name="q${qi}" value="${pts[oi]}">${txt}</label>`).join('');
+    return `<div class="q"><p>${qi+1}. ${q[0]}</p>${opts}</div>`;
+  }).join('');
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="overlay" onclick="if(event.target===this)fecharModal()">
+    <div class="modal">
+      <h2>Avaliação — Diagnóstico</h2>
+      <div class="who">${esc(c.Cliente)} · Gestor: ${esc(c.Gestor)||'—'}</div>
+      ${qs}
+      <div class="msg" id="f1Msg"></div>
+      <div class="modal-actions">
+        <button class="b-cancel" onclick="fecharModal()">Cancelar</button>
+        <button class="btn-laranja" onclick="salvarForm1(${i},this)">Salvar avaliação</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function salvarForm1(i,btn){
+  const c = CLIENTES[i];
+  const resp={};
+  for(let q=0;q<6;q++){
+    const sel=document.querySelector(`input[name="q${q}"]:checked`);
+    if(!sel){ const m=document.getElementById('f1Msg'); m.className='msg err'; m.textContent='Responda todas as 6 perguntas.'; return; }
+    resp['p'+(q+1)]=Number(sel.value);
+  }
+  btn.disabled=true; const m=document.getElementById('f1Msg'); m.className='msg'; m.textContent='Salvando…';
+  const res = await apiPost(Object.assign({tipo:'avaliacao', cliente:c.Cliente, gestor:c.Gestor}, resp));
+  if(res.ok){ fecharModal(); carregar(); }
+  else { btn.disabled=false; m.className='msg err'; m.textContent='Erro ao salvar. Tente novamente.'; }
+}
+
+/* --- FORMULÁRIO 2: RESOLUÇÃO --- */
+function abrirForm2(i){
+  const c = CLIENTES[i];
+  const sel=(id,arr)=>`<select id="${id}">${arr.map(o=>`<option>${o}</option>`).join('')}</select>`;
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="overlay" onclick="if(event.target===this)fecharModal()">
+    <div class="modal">
+      <h2>Resolução — Plano de ação</h2>
+      <div class="who">${esc(c.Cliente)} · farol atual: ${c.CorAtual||'—'}</div>
+      <label class="field">1. Qual era o principal problema?</label>
+      ${sel('f2Problema',['Comunicação','Criativos','Resultado','Relacionamento','Outro'])}
+      <label class="field">2. Que ação foi tomada?</label>
+      ${sel('f2Acao',['Reunião de alinhamento','Ligação','Troca de estratégia','Ajuste de expectativa','Outro'])}
+      <label class="field">3. Resultado da ação</label>
+      ${sel('f2Resultado',['Resolvido','Melhorou parcialmente','Sem mudança','Piorou'])}
+      <label class="field">4. Novo status do farol após a ação</label>
+      ${sel('f2Status',['Verde','Amarelo','Vermelho'])}
+      <label class="field">5. Aprendizado / observação</label>
+      <textarea id="f2Aprend" placeholder="O que fica de lição para o time…"></textarea>
+      <div class="msg" id="f2Msg"></div>
+      <div class="modal-actions">
+        <button class="b-cancel" onclick="fecharModal()">Cancelar</button>
+        <button class="btn-laranja" onclick="salvarForm2(${i},this)">Salvar resolução</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function salvarForm2(i,btn){
+  const c = CLIENTES[i];
+  const payload={
+    tipo:'resolucao', cliente:c.Cliente,
+    problema:f2Problema.value, acao:f2Acao.value, resultado:f2Resultado.value,
+    novoStatus:f2Status.value, aprendizado:f2Aprend.value.trim()
+  };
+  btn.disabled=true; const m=document.getElementById('f2Msg'); m.className='msg'; m.textContent='Salvando…';
+  const res = await apiPost(payload);
+  if(res.ok){ fecharModal(); carregar(); }
+  else { btn.disabled=false; m.className='msg err'; m.textContent='Erro ao salvar. Tente novamente.'; }
+}
+</script>
+</body>
+</html>
