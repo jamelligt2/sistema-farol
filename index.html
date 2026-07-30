@@ -40,6 +40,11 @@
 
   /* GRID */
   main{padding:24px;max-width:1200px;margin:0 auto}
+  .searchbar{margin-bottom:18px;position:relative}
+  .searchbar input{width:100%;background:var(--preto2);border:1px solid var(--cinza3);color:var(--branco);padding:12px 14px 12px 40px;border-radius:8px;font-size:14px}
+  .searchbar input:focus{outline:none;border-color:var(--laranja)}
+  .searchbar input::placeholder{color:var(--cinza2)}
+  .searchbar .lupa{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--cinza2);font-size:15px;pointer-events:none}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
   .card{background:var(--preto2);border:1px solid var(--cinza3);border-top:3px solid var(--laranja);border-radius:8px;padding:18px}
   .card .farol{width:16px;height:16px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
@@ -122,6 +127,10 @@
     </div>
   </header>
   <main>
+    <div class="searchbar">
+      <span class="lupa">🔍</span>
+      <input type="text" id="busca" placeholder="Pesquisar cliente…" oninput="render()">
+    </div>
     <div id="grid" class="grid">
       <div class="loading">Carregando clientes…</div>
     </div>
@@ -193,7 +202,9 @@ function render(){
   const grid = document.getElementById('grid');
   if(CLIENTES.length===0){ grid.innerHTML='<div class="vazio">Nenhum cliente cadastrado ainda. Clique em “+ Novo cliente”.</div>'; return; }
 
-  grid.innerHTML = CLIENTES.map((c,i)=>{
+  const termo = (document.getElementById('busca') ? document.getElementById('busca').value : '').trim().toLowerCase();
+  const cards = CLIENTES.map((c,i)=>{
+    if(termo && !String(c.Cliente).toLowerCase().includes(termo)) return '';
     const emAcomp = c.Estado === 'Em acompanhamento';
     let badge;
     if(emAcomp) badge='<span class="badge acomp">Em acompanhamento</span>';
@@ -210,6 +221,7 @@ function render(){
       <button class="b-detalhe" onclick="abrirDetalhes(${i})">Ver detalhes</button>
     </div>`;
   }).join('');
+  grid.innerHTML = cards || `<div class="vazio">Nenhum cliente encontrado para “${esc(termo)}”.</div>`;
 }
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
