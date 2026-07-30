@@ -305,6 +305,7 @@ async function salvarNovoCliente(btn){
   const gestor = document.getElementById('ncGestor').value.trim();
   const msg = document.getElementById('ncMsg');
   if(!nome){ msg.className='msg err'; msg.textContent='Informe o nome do cliente.'; return; }
+  if(!gestor){ msg.className='msg err'; msg.textContent='Informe o gestor responsável.'; return; }
   btn.disabled=true; msg.className='msg'; msg.textContent='Salvando…';
   const res = await apiPost({ tipo:'novoCliente', cliente:nome, gestor:gestor });
   if(res.ok){ fecharModal(); carregar(); }
